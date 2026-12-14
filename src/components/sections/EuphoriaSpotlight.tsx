@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
 import { Languages, LoaderCircle, Play, Rows3 } from "lucide-react";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 
 import EuphoriaPreview, {
   type DemoLanguage,
@@ -33,16 +34,102 @@ const steps = [
   },
 ] as const;
 
+function useSideReveal(
+  target: RefObject<HTMLElement | null>,
+  distance: number,
+  paused: boolean,
+) {
+  const { scrollYProgress } = useScroll({
+    target,
+    offset: ["start 0.98", "start 0.54"],
+  });
+  const easedProgress = useSpring(scrollYProgress, { duration: 850, bounce: 0 });
+  const x = useTransform(easedProgress, [0, 1], [distance, 0]);
+  const opacity = useTransform(easedProgress, [0, 1], [0.2, 1]);
+
+  return paused ? undefined : { x, opacity };
+}
+
+function DetailCard({
+  distance,
+  paused,
+  children,
+}: {
+  distance: number;
+  paused: boolean;
+  children: ReactNode;
+}) {
+  const card = useRef<HTMLDivElement>(null);
+  const reveal = useSideReveal(card, distance, paused);
+
+  return (
+    <div ref={card} className="mt-4">
+      <motion.div
+        data-euphoria-detail
+        data-euphoria-reveal
+        style={reveal}
+        className="w-fit max-w-full rounded-2xl border border-[color:var(--accent)]/40 bg-[#12241e] px-4 py-3 text-[color:var(--text-heading)] shadow-[0_12px_32px_#0008]"
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
 export default function EuphoriaSpotlight() {
   const headingId = useId();
   const previewId = useId();
+  const story = useRef<HTMLOListElement>(null);
   const preview = useRef<HTMLDivElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
+  const lastScrollStep = useRef<(typeof steps)[number] | null>(null);
   const [step, setStep] = useState<(typeof steps)[number]>(steps[0]);
   const [language, setLanguage] = useState<DemoLanguage>("en");
-
   const [demoState, setDemoState] = useState<PreviewState>("idle");
   const [frameSrc, setFrameSrc] = useState("");
+  const busy = demoState === "loading" || demoState === "ready";
+  const previewReveal = useSideReveal(preview, 224, busy);
+
+  useEffect(() => {
+    const list = story.current;
+    if (!list) return;
+
+    const canAnimate = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)");
+    const markers = steps.map(({ id }) =>
+      list.querySelector<HTMLElement>(`[data-euphoria-beat="${id}"]`),
+    );
+    let frame = 0;
+
+    function syncStory() {
+      frame = 0;
+      if (!canAnimate.matches) return;
+
+      const readingLine = window.innerHeight * 0.56;
+      const index = markers.findLastIndex((marker) =>
+        marker ? marker.getBoundingClientRect().top <= readingLine : false,
+      );
+      const nextStep = steps[Math.max(index, 0)];
+      if (lastScrollStep.current === nextStep) return;
+
+      lastScrollStep.current = nextStep;
+      if (!busy) setStep(nextStep);
+    }
+
+    function scheduleSync() {
+      if (!frame) frame = window.requestAnimationFrame(syncStory);
+    }
+
+    scheduleSync();
+    window.addEventListener("scroll", scheduleSync, { passive: true });
+    window.addEventListener("resize", scheduleSync);
+    canAnimate.addEventListener("change", scheduleSync);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleSync);
+      window.removeEventListener("resize", scheduleSync);
+      canAnimate.removeEventListener("change", scheduleSync);
+    };
+  }, [busy]);
 
   function openDemo() {
     if (demoState === "loading") return;
@@ -69,7 +156,7 @@ export default function EuphoriaSpotlight() {
     <section
       id="work"
       aria-labelledby={headingId}
-      className="scroll-mt-16 border-b border-[color:var(--border)] px-6 py-10 sm:py-12 md:px-8 xl:px-14"
+      className="scroll-mt-16 overflow-x-clip border-b border-[color:var(--border)] px-6 py-10 sm:py-12 md:px-8 xl:px-14"
     >
       <div className="mx-auto max-w-[96rem]">
         <p className="text-base text-[color:var(--text-muted)] sm:text-lg">Client project</p>
@@ -110,14 +197,17 @@ export default function EuphoriaSpotlight() {
         </div>
 
         <div className="mt-8 grid items-start gap-7 lg:mt-10 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,1fr)] lg:gap-10">
-          <ol aria-label="Explore the Euphoria project">
+          <ol ref={story} aria-label="Explore the Euphoria project">
             {steps.map((item, index) => {
               const { id, label, description } = item;
               const active = step.id === id;
+              // End the sticky frame near the last step's reading line.
+              // The final row reserves the part of the frame below that line.
               return (
                 <li
                   key={id}
-                  className="relative pl-10 pb-5 last:pb-0 lg:pl-12"
+                  data-euphoria-beat={id}
+                  className="relative pl-10 pb-5 last:pb-0 lg:pl-12 motion-safe:lg:min-h-[36svh] motion-safe:lg:last:min-h-[calc(min(70svh,44rem)-56svh+11rem)]"
                 >
                   {index < steps.length - 1 && (
                     <span
@@ -141,11 +231,11 @@ export default function EuphoriaSpotlight() {
                     </span>
                   </button>
                   <div className="pt-1 lg:pt-2">
-                    <p className={`max-w-[26rem] leading-relaxed ${active ? "" : "lg:opacity-75"}`}>
+                    <p className={`max-w-[26rem] leading-relaxed motion-safe:lg:transition-opacity motion-safe:lg:duration-300 ${active ? "" : "motion-safe:lg:opacity-75"}`}>
                       {description}
                     </p>
                     {id !== "enquiry" && (
-                      <div className="mt-4 w-fit max-w-full rounded-2xl border border-[color:var(--accent)]/40 bg-[#12241e] px-4 py-3 text-[color:var(--text-heading)] shadow-[0_12px_32px_#0008]">
+                      <DetailCard distance={index % 2 === 0 ? -176 : 176} paused={busy}>
                         {id === "studio" && (
                           <>
                             <div className="flex items-center gap-2 text-xs font-medium text-[color:var(--accent)]">
@@ -179,13 +269,17 @@ export default function EuphoriaSpotlight() {
                                   }}
                                   className={`min-h-10 min-w-16 cursor-pointer px-4 first:rounded-l-full last:rounded-r-full ${language === option ? "bg-[color:var(--accent)] text-black" : "hover:bg-white/10"}`}
                                 >
-                                  <span className="text-sm font-semibold uppercase">{option}</span>
+                                  <span
+                                    className="text-sm font-semibold uppercase"
+                                  >
+                                    {option}
+                                  </span>
                                 </button>
                               ))}
                             </div>
                           </div>
                         )}
-                      </div>
+                      </DetailCard>
                     )}
                   </div>
                 </li>
@@ -193,17 +287,19 @@ export default function EuphoriaSpotlight() {
             })}
           </ol>
 
-          <div ref={preview} className="mx-auto w-full min-w-0 scroll-mt-20 lg:max-w-[54rem]">
-            <EuphoriaPreview
-              id={previewId}
-              language={language}
-              section={step.section}
-              state={demoState}
-              frameSrc={frameSrc}
-              onStateChange={setDemoState}
-              onClose={closeDemo}
-              onLanguageChange={setLanguage}
-            />
+          <div ref={preview} className="mx-auto w-full min-w-0 scroll-mt-20 lg:max-w-[54rem] motion-safe:lg:sticky motion-safe:lg:top-20">
+            <motion.div data-euphoria-reveal style={previewReveal}>
+              <EuphoriaPreview
+                id={previewId}
+                language={language}
+                section={step.section}
+                state={demoState}
+                frameSrc={frameSrc}
+                onStateChange={setDemoState}
+                onClose={closeDemo}
+                onLanguageChange={setLanguage}
+              />
+            </motion.div>
           </div>
         </div>
       </div>

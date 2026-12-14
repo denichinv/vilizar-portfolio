@@ -142,7 +142,7 @@ export default function EuphoriaPreview({
             src={screenshots[section][language]}
             alt={imageAlt}
             sizes="(max-width: 1023px) 95vw, (max-width: 1350px) 65vw, 864px"
-            className="h-auto max-h-[calc(100svh-8rem)] w-full object-contain lg:max-h-[min(70svh,44rem)]"
+            className="h-auto max-h-[calc(100svh-8rem)] w-full object-contain motion-safe:animate-[euphoria-image-in_420ms_ease-out] lg:max-h-[min(70svh,44rem)]"
           />
         </div>
       </div>
