@@ -112,7 +112,7 @@ export default function Projects() {
   };
 
   return (
-    <Section id="work" className="py-24 md:py-32">
+    <Section id="selected-work" className="py-24 md:py-32">
       <motion.div
         variants={sectionVariants}
         initial="hidden"
