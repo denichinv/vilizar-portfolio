@@ -9,6 +9,8 @@ import Section from "@/components/layout/Section";
 import ProjectCard from "@/components/sections/ProjectCard";
 import { featuredProjects } from "@/data/projects";
 
+const otherProjects = featuredProjects.filter((project) => project.id !== "euphoria-wellness");
+
 const sectionVariants: Variants = {
   hidden: {
     opacity: 0,
@@ -75,7 +77,7 @@ export default function Projects() {
     getServerLayoutSnapshot,
   );
   const visibleProjects = isDesktop ? 2 : 1;
-  const lastIndex = Math.max(featuredProjects.length - visibleProjects, 0);
+  const lastIndex = Math.max(otherProjects.length - visibleProjects, 0);
   const currentIndex = Math.min(activeIndex, lastIndex);
 
   const scrollToProject = (index: number) => {
@@ -119,12 +121,9 @@ export default function Projects() {
         whileInView="visible"
         viewport={{ once: true, amount: 0.3 }}
       >
-        <h2 className="text-4xl md:text-5xl">Selected Work</h2>
-
-        <p className="mt-4 max-w-2xl text-lg text-[color:var(--text-muted)]">
-          A selection of projects showcasing modern front-end development,
-          testing and real-world problem solving.
-        </p>
+        <h2 id="other-projects-heading" className="text-4xl md:text-5xl">
+          More of my work
+        </h2>
       </motion.div>
 
       <div className="relative mt-12">
@@ -142,7 +141,7 @@ export default function Projects() {
           ref={carouselRef}
           role="region"
           aria-roledescription="carousel"
-          aria-label="Featured projects"
+          aria-labelledby="other-projects-heading"
           variants={cardsContainerVariants}
           initial="hidden"
           whileInView="visible"
@@ -150,12 +149,12 @@ export default function Projects() {
           onScroll={syncActiveProject}
           className="flex snap-x snap-mandatory gap-8 overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:scroll-auto"
         >
-          {featuredProjects.map((project, index) => (
+          {otherProjects.map((project, index) => (
             <motion.div
               key={project.id}
               role="group"
               aria-roledescription="slide"
-              aria-label={`${index + 1} of ${featuredProjects.length}`}
+              aria-label={`${index + 1} of ${otherProjects.length}`}
               variants={cardVariants}
               className="h-auto min-w-0 shrink-0 basis-full snap-start md:basis-[calc((100%-2rem)/2)]"
             >
