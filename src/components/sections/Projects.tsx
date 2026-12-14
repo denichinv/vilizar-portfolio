@@ -79,8 +79,9 @@ export default function Projects() {
   const visibleProjects = isDesktop ? 2 : 1;
   const lastIndex = Math.max(otherProjects.length - visibleProjects, 0);
   const currentIndex = Math.min(activeIndex, lastIndex);
+  const atEnd = currentIndex === lastIndex;
 
-  const scrollToProject = (index: number) => {
+  const scrollToProject = (index: number, instant = false) => {
     const carousel = carouselRef.current;
     const target = carousel?.children.item(index) as HTMLElement | null;
     const firstProject = carousel?.children.item(0) as HTMLElement | null;
@@ -93,7 +94,7 @@ export default function Projects() {
 
     carousel.scrollTo({
       left: target.offsetLeft - firstProject.offsetLeft,
-      behavior: reducedMotion ? "auto" : "smooth",
+      behavior: instant || reducedMotion ? "instant" : "smooth",
     });
     setActiveIndex(index);
   };
@@ -165,9 +166,9 @@ export default function Projects() {
 
         <button
           type="button"
-          aria-label="Show next project"
-          disabled={currentIndex === lastIndex}
-          onClick={() => scrollToProject(currentIndex + 1)}
+          aria-label={atEnd && lastIndex > 0 ? "Show first project" : "Show next project"}
+          disabled={lastIndex === 0}
+          onClick={() => scrollToProject(atEnd ? 0 : currentIndex + 1, atEnd)}
           className="absolute top-1/2 right-0 z-10 flex size-11 translate-x-1/3 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[color:var(--border)] bg-[color:var(--surface)] text-[color:var(--text-heading)] shadow-[var(--shadow-card)] transition hover:border-[color:var(--accent)] hover:text-[color:var(--accent)] disabled:cursor-not-allowed disabled:opacity-30 md:translate-x-1/2 lg:translate-x-[calc(100%+1rem)]"
         >
           <ChevronRight aria-hidden="true" />
