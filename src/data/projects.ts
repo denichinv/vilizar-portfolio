@@ -178,10 +178,10 @@ export const featuredProjects: FeaturedProject[] = [
     id: "workout-builder",
     title: "Workout Builder",
     description:
-      "A seven-day workout planner with a searchable exercise library backed by an Express API and Turso database, custom exercises, editable sets and reps, and a weekly plan saved in the browser.",
+      "Plan a week of workouts and adjust sets and reps for each day. Guests save a plan in the browser. Google sign-in adds a personal exercise library and a weekly plan that saves automatically to the account.",
     value: "7-Day",
     label: "Workout Planner",
-    badges: ["React 19", "Express API", "Turso", "Render & Netlify"],
+    badges: ["Google Sign-In", "Personal Exercise Library", "Plan Autosave"],
     image: {
       src: "/images/projects/workout-builder-banner.webp",
       alt: "Workout Builder desktop and mobile mockups showing the exercise library, weekly plan, and editable sets and reps.",
@@ -193,34 +193,29 @@ export const featuredProjects: FeaturedProject[] = [
     },
     caseStudy: {
       overview:
-        "Workout Builder is a React 19 application for creating a complete weekly exercise routine in the browser. Users can search the built-in exercise library, create their own exercises, assign them to any day of the week and customise the number of sets and repetitions. The exercise library is stored in Turso through a Node.js and Express API, while the weekly plan stays in localStorage. The frontend is hosted on Netlify and proxies production API requests to Render.",
+        "Workout Builder is a React 19 app for planning workouts across seven days. Anyone can browse the shared exercise library and keep a weekly plan in their browser. Signing in with Google opens a personal library populated with starter exercises, plus a separate weekly plan that saves automatically to the account. Signing out brings back the browser's guest plan.",
 
       challenge:
-        "The main challenge was keeping seven independent daily plans, a customisable exercise library and editable workout values synchronised through one interface. The move from browser-only exercise storage to an API-backed library also needed to preserve existing custom exercises, handle loading and failed requests, and keep the weekly plan available locally.",
+        "I wanted people to try the planner without creating an account and still have the option to save their work to an account later. That meant keeping guest and account plans separate, switching libraries on sign-in and sign-out, and giving users a clear way to recover if an autosave fails or the saved plan changes elsewhere.",
 
       architecture:
-        "React state manages the exercise library and seven daily workout arrays. The frontend loads, creates and deletes library exercises through an Express API backed by Turso via the libSQL client. A one-time import transfers an existing localStorage exercise library to the API. Loading states, request cancellation and a retry action handle library requests. The weekly routine continues to load and save locally through localStorage. Netlify rewrites /api requests to the Render-hosted backend.",
+        "React switches between guest and account data based on the current session. The Express API verifies Google sign-in credentials and uses a session cookie for account requests. Turso stores each account's exercises and weekly plan. The planner waits briefly after edits before saving, shows save status, and checks the plan version before updating it to avoid overwriting a newer plan. Guest plans use localStorage. Netlify proxies API requests to the backend on Render.",
 
       testing:
-        "The repository uses Jest and React Testing Library for exercise data, library and planner components, and application interactions, including day assignment, exercise removal, sets and reps updates and weekly-plan persistence. GitHub Actions runs the Jest suite. The Express and Turso backend is a recent extension of the original browser-based application; the existing frontend coverage figures do not establish backend test coverage.",
+        "Jest and React Testing Library cover exercise search and filtering, day assignment, sets and reps, guest plan persistence, and recovery after failed library requests. GitHub Actions runs the suite with coverage reporting.",
 
       features: [
-        "Seven-day workout planning",
-        "Searchable built-in exercise library",
-        "First-letter exercise filtering",
-        "Custom exercise creation and deletion",
-        "Exercise assignment to individual days",
-        "Editable sets and repetitions",
-        "Automatic weekly exercise count",
-        "Empty-state guidance for every day",
-        "Weekly plan persistence with localStorage",
-        "Exercise library persistence in Turso through an Express API",
-        "One-time import of an existing browser exercise library",
-        "Exercise-library loading, error and retry states",
-        "Netlify API proxy to the Render-hosted backend",
+        "Google sign-in and sign-out",
+        "Personal exercise library with starter exercises and custom exercise creation and deletion",
+        "Weekly plans that autosave to the signed-in account",
+        "Save status, retry and reload options for account plans",
+        "Version checks to prevent overwriting a newer account plan",
+        "Guest access with a shared exercise library and a browser-saved weekly plan",
+        "Separate guest and account plans with the guest plan restored on sign-out",
+        "Search and first-letter filters in the exercise library",
+        "Seven-day planner with editable sets and reps",
         "Responsive one, three and seven-column planner layouts",
-        "Jest and React Testing Library test suite",
-        "Automated test coverage checks with GitHub Actions",
+        "Automated Jest and React Testing Library checks with GitHub Actions",
       ],
 
       techStack: [
@@ -228,16 +223,16 @@ export const featuredProjects: FeaturedProject[] = [
         "JavaScript",
         "Vite",
         "Tailwind CSS 4",
-        "localStorage",
+        "Google Identity Services",
         "Node.js",
         "Express 5",
         "Turso / libSQL",
+        "localStorage",
+        "Netlify",
         "Render",
         "Jest",
         "React Testing Library",
-        "Testing Library User Event",
         "GitHub Actions",
-        "Netlify",
       ],
     },
   },

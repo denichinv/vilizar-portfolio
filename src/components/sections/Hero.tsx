@@ -22,7 +22,7 @@ export default function Hero() {
             variants={fadeInUp}
             className="mb-4 text-sm uppercase tracking-[0.25em] text-[color:var(--accent)]"
           >
-            Front-End Developer
+            Software Developer
           </motion.p>
 
           <motion.h1
@@ -36,7 +36,7 @@ export default function Hero() {
             variants={fadeInUp}
             className="mt-6 max-w-2xl text-lg leading-8"
           >
-            Front-End Developer · React · TypeScript · Next.js
+            Frontend focus · React · TypeScript · Next.js
           </motion.p>
 
           <motion.div
