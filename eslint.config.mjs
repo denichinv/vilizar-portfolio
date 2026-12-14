@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "public/demos/euphoria/site.js", // Compiled client-site preview.
   ]),
 ]);
 
