@@ -5,6 +5,7 @@ export const contact = {
   email: "denichinv@gmail.com",
   github: "https://github.com/denichinv",
   linkedin: "https://www.linkedin.com/in/vilizar-denichin/",
+  instagram: "https://www.instagram.com/vd__95/",
   calendly: "https://calendly.com/vilizar",
 };
 

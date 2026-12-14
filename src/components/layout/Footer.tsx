@@ -1,5 +1,5 @@
 import { Mail } from "lucide-react";
-import { FaGithub, FaLinkedin } from "react-icons/fa6";
+import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa6";
 
 import { contact } from "@/data/contact";
 
@@ -39,6 +39,16 @@ export default function Footer() {
             className={iconLinkStyle}
           >
             <FaLinkedin size={20} />
+          </a>
+
+          <a
+            href={contact.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+            className={iconLinkStyle}
+          >
+            <FaInstagram size={20} aria-hidden="true" />
           </a>
 
           <a
