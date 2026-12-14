@@ -24,7 +24,7 @@ const skillGroups = [
   },
   {
     title: "Workflow",
-    skills: ["Git", "GitHub", "GitHub Actions", "REST APIs", "Vite"],
+    skills: ["Git", "GitHub", "GitHub Actions", "REST APIs", "Vite", "Node.js"],
   },
 ];
 
