@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import Link from "next/link";
-import { Languages, Rows3 } from "lucide-react";
+import { Languages, LoaderCircle, Play, Rows3 } from "lucide-react";
 
 import EuphoriaPreview, {
   type DemoLanguage,
+  type PreviewState,
 } from "@/components/sections/EuphoriaPreview";
 
 const steps = [
@@ -35,8 +36,34 @@ const steps = [
 export default function EuphoriaSpotlight() {
   const headingId = useId();
   const previewId = useId();
+  const preview = useRef<HTMLDivElement>(null);
+  const startButton = useRef<HTMLButtonElement>(null);
   const [step, setStep] = useState<(typeof steps)[number]>(steps[0]);
   const [language, setLanguage] = useState<DemoLanguage>("en");
+
+  const [demoState, setDemoState] = useState<PreviewState>("idle");
+  const [frameSrc, setFrameSrc] = useState("");
+
+  function openDemo() {
+    if (demoState === "loading") return;
+
+    if (demoState !== "ready") {
+      setFrameSrc(`/demos/euphoria/index.html?${new URLSearchParams({
+        language,
+        section: step.section,
+      })}`);
+      setDemoState("loading");
+    }
+
+    preview.current?.scrollIntoView({ block: "nearest" });
+    if (demoState === "ready") preview.current?.querySelector("iframe")?.focus();
+  }
+
+  function closeDemo() {
+    setDemoState("idle");
+    startButton.current?.focus({ preventScroll: true });
+    startButton.current?.scrollIntoView({ block: "nearest" });
+  }
 
   return (
     <section
@@ -57,6 +84,23 @@ export default function EuphoriaSpotlight() {
           Pilates Reformer, XBODY EMS and Shape Space services together.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+          <button
+            ref={startButton}
+            type="button"
+            aria-controls={previewId}
+            aria-disabled={demoState === "loading"}
+            onClick={openDemo}
+            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-[color:var(--accent)] px-5 text-black hover:brightness-95 aria-disabled:cursor-wait"
+          >
+            {demoState === "loading" ? (
+              <LoaderCircle size={17} className="motion-safe:animate-spin" aria-hidden="true" />
+            ) : (
+              <Play size={17} aria-hidden="true" />
+            )}
+            <span className="text-sm font-semibold">
+              {demoState === "loading" ? "Loading demo…" : demoState === "ready" ? "Go to demo" : demoState === "error" ? "Retry demo" : "Try it now"}
+            </span>
+          </button>
           <Link
             href="/projects/euphoria-wellness"
             className="inline-flex min-h-11 items-center rounded-sm text-sm font-medium text-[color:var(--text-heading)] hover:text-[color:var(--accent)]"
@@ -149,8 +193,17 @@ export default function EuphoriaSpotlight() {
             })}
           </ol>
 
-          <div className="mx-auto w-full min-w-0 lg:max-w-[54rem]">
-            <EuphoriaPreview id={previewId} language={language} section={step.section} />
+          <div ref={preview} className="mx-auto w-full min-w-0 scroll-mt-20 lg:max-w-[54rem]">
+            <EuphoriaPreview
+              id={previewId}
+              language={language}
+              section={step.section}
+              state={demoState}
+              frameSrc={frameSrc}
+              onStateChange={setDemoState}
+              onClose={closeDemo}
+              onLanguageChange={setLanguage}
+            />
           </div>
         </div>
       </div>
