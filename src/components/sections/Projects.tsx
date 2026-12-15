@@ -1,55 +1,14 @@
 "use client";
 
-import { motion } from "framer-motion";
-import type { Variants } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
 
 import Section from "@/components/layout/Section";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import ProjectCard from "@/components/sections/ProjectCard";
 import { featuredProjects } from "@/data/projects";
 
 const otherProjects = featuredProjects.filter((project) => project.id !== "euphoria-wellness");
-
-const sectionVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 24,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: "easeOut",
-    },
-  },
-};
-
-const cardsContainerVariants: Variants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.15,
-    },
-  },
-};
-
-const cardVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 28,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.45,
-      ease: "easeOut",
-    },
-  },
-};
 
 const desktopMediaQuery = "(min-width: 768px)";
 
@@ -115,19 +74,14 @@ export default function Projects() {
   };
 
   return (
-    <Section id="selected-work" className="py-24 md:py-32">
-      <motion.div
-        variants={sectionVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-      >
+    <Section id="selected-work" className="overflow-x-clip py-24 md:py-32">
+      <ScrollReveal effect="wipe">
         <h2 id="other-projects-heading" className="text-4xl md:text-5xl">
           More of my work
         </h2>
-      </motion.div>
+      </ScrollReveal>
 
-      <div className="relative mt-12">
+      <ScrollReveal effect="lift" className="relative mt-12">
         <button
           type="button"
           aria-label="Show previous project"
@@ -138,31 +92,26 @@ export default function Projects() {
           <ChevronLeft aria-hidden="true" />
         </button>
 
-        <motion.div
+        <div
           ref={carouselRef}
           role="region"
           aria-roledescription="carousel"
           aria-labelledby="other-projects-heading"
-          variants={cardsContainerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
           onScroll={syncActiveProject}
           className="flex snap-x snap-mandatory gap-8 overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:scroll-auto"
         >
           {otherProjects.map((project, index) => (
-            <motion.div
+            <div
               key={project.id}
               role="group"
               aria-roledescription="slide"
               aria-label={`${index + 1} of ${otherProjects.length}`}
-              variants={cardVariants}
               className="h-auto min-w-0 shrink-0 basis-full snap-start md:basis-[calc((100%-2rem)/2)]"
             >
               <ProjectCard {...project} priority={index < 2} />
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         <button
           type="button"
@@ -173,7 +122,7 @@ export default function Projects() {
         >
           <ChevronRight aria-hidden="true" />
         </button>
-      </div>
+      </ScrollReveal>
     </Section>
   );
 }
