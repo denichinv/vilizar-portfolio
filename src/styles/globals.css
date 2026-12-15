@@ -163,8 +163,9 @@ video {
   }
 }
 
-[data-euphoria-reveal]:has(:focus-visible) {
+[data-scroll-reveal]:has(:focus-visible) {
   transform: none !important;
+  clip-path: none !important;
   opacity: 1 !important;
 }
 
@@ -173,8 +174,9 @@ video {
     scroll-behavior: auto;
   }
 
-  [data-euphoria-reveal] {
+  [data-scroll-reveal] {
     transform: none !important;
+    clip-path: none !important;
     opacity: 1 !important;
   }
 }
