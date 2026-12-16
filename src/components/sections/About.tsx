@@ -1,11 +1,8 @@
-"use client";
-
-import { motion } from "framer-motion";
-import type { Variants } from "framer-motion";
 import Image from "next/image";
 
 import Section from "@/components/layout/Section";
 import Badge from "@/components/ui/Badge";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 
 const skillGroups = [
   {
@@ -30,50 +27,11 @@ const skillGroups = [
 
 const interests = ["⚽ Football", "🏋️ Gym", "🥾 Hiking", "✈️ Travel"];
 
-const containerVariants: Variants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.14,
-    },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 24,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: "easeOut",
-    },
-  },
-};
-
-const skillsVariants: Variants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
-};
-
 export default function About() {
   return (
-    <Section id="about" className="py-24 md:py-32">
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
-        className="mx-auto max-w-3xl text-center"
-      >
-        <motion.div variants={itemVariants}>
+    <Section id="about" className="overflow-x-clip py-24 md:py-32">
+      <div className="mx-auto max-w-3xl text-center">
+        <ScrollReveal effect="aperture" className="mx-auto w-fit">
           <Image
             src="/images/about/about-pic-dark.webp"
             alt="Portrait of Vilizar Denichin"
@@ -81,65 +39,58 @@ export default function About() {
             height={220}
             className="mx-auto rounded-full border border-[color:var(--border)] object-cover shadow-[var(--shadow-card)]"
           />
-        </motion.div>
+        </ScrollReveal>
 
-        <motion.div variants={itemVariants}>
+        <ScrollReveal effect="fade">
           <p className="mt-8 font-mono-custom text-sm uppercase tracking-[0.25em] text-[color:var(--accent)]">
             About
           </p>
 
           <h2 className="mt-4 text-4xl md:text-5xl">Hi, I&apos;m Vilizar 👋</h2>
-        </motion.div>
+          <div className="mt-8 space-y-6 text-left text-lg leading-8 text-[color:var(--text-muted)]">
+            <p>
+              I&apos;m a self-taught Front-End Developer originally from{" "}
+              <span className="font-medium text-[color:var(--text-heading)]">
+                Bulgaria
+              </span>
+              , now based in{" "}
+              <span className="font-medium text-[color:var(--text-heading)]">
+                Dunstable, UK
+              </span>
+              .
+            </p>
 
-        <motion.div
-          variants={itemVariants}
-          className="mt-8 space-y-6 text-left text-lg leading-8 text-[color:var(--text-muted)]"
-        >
-          <p>
-            I&apos;m a self-taught Front-End Developer originally from{" "}
-            <span className="font-medium text-[color:var(--text-heading)]">
-              Bulgaria
-            </span>
-            , now based in{" "}
-            <span className="font-medium text-[color:var(--text-heading)]">
-              Dunstable, UK
-            </span>
-            .
-          </p>
+            <p>
+              I started learning to code out of curiosity. What began as online
+              courses and small personal projects gradually became something I
+              wanted to pursue professionally.
+            </p>
 
-          <p>
-            I started learning to code out of curiosity. What began as online
-            courses and small personal projects gradually became something I
-            wanted to pursue professionally.
-          </p>
+            <p>
+              Since then, I&apos;ve focused on React, TypeScript and Next.js,
+              building projects that helped me understand not only how to make
+              interfaces work, but how to structure them clearly, test them and
+              keep the code maintainable as the project grows.
+            </p>
 
-          <p>
-            Since then, I&apos;ve focused on React, TypeScript and Next.js,
-            building projects that helped me understand not only how to make
-            interfaces work, but how to structure them clearly, test them and
-            keep the code maintainable as the project grows.
-          </p>
+            <p>
+              What motivates me most is understanding <em>why</em> a solution
+              works, improving the way I think about software, and continuing to
+              grow toward my first role as part of a real development team.
+            </p>
+          </div>
+        </ScrollReveal>
 
-          <p>
-            What motivates me most is understanding <em>why</em> a solution
-            works, improving the way I think about software, and continuing to
-            grow toward my first role as part of a real development team.
-          </p>
-        </motion.div>
-
-        <motion.div variants={itemVariants} className="mt-12">
+        <div className="mt-12">
           <p className="text-sm font-medium text-[color:var(--text-heading)]">
             Tools and technologies I work with
           </p>
 
-          <motion.div
-            variants={skillsVariants}
-            className="mt-5 grid gap-4 md:grid-cols-3"
-          >
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
             {skillGroups.map((group) => (
-              <motion.div
+              <ScrollReveal
                 key={group.title}
-                variants={itemVariants}
+                effect="fade"
                 className="rounded-2xl border border-[color:var(--border)] bg-[color:var(--surface)] p-4 text-left shadow-[var(--shadow-card)]"
               >
                 <p className="text-sm font-medium text-[color:var(--text-heading)]">
@@ -151,12 +102,12 @@ export default function About() {
                     <Badge key={skill}>{skill}</Badge>
                   ))}
                 </div>
-              </motion.div>
+              </ScrollReveal>
             ))}
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
-        <motion.div variants={itemVariants} className="mt-8">
+        <ScrollReveal effect="fade" className="mt-8">
           <p className="text-sm font-medium text-[color:var(--text-heading)]">
             Outside of development
           </p>
@@ -166,8 +117,8 @@ export default function About() {
               <Badge key={interest}>{interest}</Badge>
             ))}
           </div>
-        </motion.div>
-      </motion.div>
+        </ScrollReveal>
+      </div>
     </Section>
   );
 }

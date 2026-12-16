@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Languages, LoaderCircle, Play, Rows3 } from "lucide-react";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 
 import EuphoriaPreview, {
   type DemoLanguage,
   type PreviewState,
 } from "@/components/sections/EuphoriaPreview";
+import { useSideReveal } from "@/lib/useSideReveal";
 
 const steps = [
   {
@@ -34,22 +35,6 @@ const steps = [
   },
 ] as const;
 
-function useSideReveal(
-  target: RefObject<HTMLElement | null>,
-  distance: number,
-  paused: boolean,
-) {
-  const { scrollYProgress } = useScroll({
-    target,
-    offset: ["start 0.98", "start 0.54"],
-  });
-  const easedProgress = useSpring(scrollYProgress, { duration: 850, bounce: 0 });
-  const x = useTransform(easedProgress, [0, 1], [distance, 0]);
-  const opacity = useTransform(easedProgress, [0, 1], [0.2, 1]);
-
-  return paused ? undefined : { x, opacity };
-}
-
 function DetailCard({
   distance,
   paused,
@@ -66,7 +51,7 @@ function DetailCard({
     <div ref={card} className="mt-4">
       <motion.div
         data-euphoria-detail
-        data-euphoria-reveal
+        data-scroll-reveal
         style={reveal}
         className="w-fit max-w-full rounded-2xl border border-[color:var(--accent)]/40 bg-[#12241e] px-4 py-3 text-[color:var(--text-heading)] shadow-[0_12px_32px_#0008]"
       >
@@ -288,7 +273,7 @@ export default function EuphoriaSpotlight() {
           </ol>
 
           <div ref={preview} className="mx-auto w-full min-w-0 scroll-mt-20 lg:max-w-[54rem] motion-safe:lg:sticky motion-safe:lg:top-20">
-            <motion.div data-euphoria-reveal style={previewReveal}>
+            <motion.div data-scroll-reveal style={previewReveal}>
               <EuphoriaPreview
                 id={previewId}
                 language={language}
